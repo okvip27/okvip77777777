@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTO INVEST</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+:root{--gold:#e5bd59;--panel:#1d1d1d;--line:#514322}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;background:var(--gold);color:#171717;font-weight:bold}
+input,select{width:100%;padding:12px;margin:8px 0 15px;background:#292929;color:white;border:1px solid var(--line);border-radius:6px}
+label{font-size:14px;color:#ccc}
+h2,h3{color:var(--gold)}
+.login{max-width:420px;margin:70px auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.logo{font-size:27px;font-weight:bold;color:var(--gold);text-align:center;margin-bottom:12px}
+.sub{text-align:center;color:#aaa;margin-bottom:25px}
+.app{display:none;min-height:100vh}
+header{background:#080808;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+header strong{font-size:22px;color:var(--gold)}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+aside{width:220px;background:#151515;padding:18px 12px;border-right:1px solid var(--line)}
+aside button{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:#ddd}
+aside button:hover,aside button.active{background:#302710;color:var(--gold)}
+main{flex:1;padding:25px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:17px}
+.card p{color:#aaa;margin:0 0 12px}
+.card strong{font-size:22px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #393939}
+th{color:var(--gold)}
+.table-wrap{overflow-x:auto}
+.small{font-size:13px;color:#aaa;line-height:1.6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}
+.badge{color:var(--gold);border:1px solid var(--line);padding:5px 9px;border-radius:20px;font-size:12px}
+@media(max-width:650px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;padding:8px}
+ aside button{white-space:nowrap;width:auto}
+ main{padding:15px}
+ .row{grid-template-columns:1fr}
+ header{padding:14px}
+ .login{margin:35px 15px}
+}
+</style>
+</head>
+<body>
+
+<!-- ĐĂNG NHẬP -->
+<section id="login" class="login">
+ <div class="logo">AUTO INVEST</div>
+ <p class="sub">HỆ THỐNG QUẢN LÝ MÔ PHỎNG</p>
+
+ <label>Tên đăng nhập</label>
+ <input id="username" placeholder="Nhập tên đăng nhập">
+
+ <label>Mật khẩu demo</label>
+ <input id="password" type="password" placeholder="Nhập mật khẩu">
+
+ <button style="width:100%" onclick="login()">ĐĂNG NHẬP</button>
+
+ <p class="small">Tài khoản thử nghiệm:</p>
+ <p class="small">Admin: admin / admin123</p>
+ <p class="small">Thành viên: member / member123</p>
+ <p id="loginError" style="color:#ff7777"></p>
+ <p class="small">Không nhập mật khẩu thật hoặc thông tin cá nhân vào bản demo.</p>
+</section>
+
+<!-- ỨNG DỤNG -->
+<section id="app" class="app">
+<header>
+ <strong>AUTO INVEST</strong>
+ <div>
+  <span id="userLabel" class="badge"></span>
+  <button onclick="logout()">Đăng xuất</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <button class="active" onclick="showPage('home',this)">Tổng quan</button>
+ <button onclick="showPage('project',this)">Dự án xe</button>
+ <button onclick="showPage('transactions',this)">Giao dịch</button>
+ <button onclick="showPage('members',this)">Thành viên</button>
+ <button onclick="showPage('profile',this)">Tài khoản</button>
+</aside>
+
+<main>
+<!-- TỔNG QUAN -->
+<section id="home" class="page active">
+ <h2>Tổng quan hệ thống</h2>
+ <p class="small">Số liệu minh họa, không phải kết quả kinh doanh thực tế.</p>
+ <div class="cards">
+  <div class="card"><p>Tổng vốn góp</p><strong id="totalCapital">0 đ</strong></div>
+  <div class="card"><p>Doanh thu</p><strong id="totalRevenue">0 đ</strong></div>
+  <div class="card"><p>Chi phí</p><strong id="totalCost">0 đ</strong></div>
+  <div class="card"><p>Kết quả trước thuế</p><strong id="profit">0 đ</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Thông tin dự án</h3>
+  <p>Tên dự án: Xe kinh doanh mẫu</p>
+  <p>Trạng thái: <span class="badge">MÔ PHỎNG</span></p>
+  <p>Loại tài sản: Ô tô</p>
+  <p class="small">Mọi con số trong ứng dụng đều là dữ liệu thử nghiệm.</p>
+ </div>
+</section>
+
+<!-- DỰ ÁN -->
+<section id="project" class="page">
+ <h2>Thông tin dự án xe</h2>
+ <div class="panel">
+  <h3>Dự án xe mẫu số 01</h3>
+  <p>Tên dự án: AUTO CAR DEMO</p>
+  <p>Phương thức theo dõi: Vốn góp, doanh thu và chi phí giả định.</p>
+  <p>Hoạt động: Mô phỏng quản lý xe kinh doanh.</p>
+  <p>Trạng thái: Đang thử nghiệm</p>
+ </div>
+ <div class="panel">
+  <h3>Cách tính kết quả</h3>
+  <p>Doanh thu - Chi phí = Kết quả trước thuế và dự phòng.</p>
+  <p class="small">Kết quả âm có nghĩa chi phí lớn hơn doanh thu. Đây không phải cam kết lợi nhuận hay khoản tiền được đảm bảo.</p>
+ </div>
+</section>
+
+<!-- GIAO DỊCH -->
+<section id="transactions" class="page">
+ <h2>Quản lý giao dịch mô phỏng</h2>
+ <div id="adminForm" class="panel">
+  <h3>Thêm dữ liệu</h3>
+  <label>Loại giao dịch</label>
+  <select id="type">
+   <option value="capital">Vốn góp</option>
+   <option value="revenue">Doanh thu</option>
+   <option value="cost">Chi phí</option>
+  </select>
+  <label>Nội dung</label>
+  <input id="description" placeholder="Ví dụ: Thành viên A">
+  <label>Số tiền (VNĐ)</label>
+  <input id="amount" type="number" min="1" placeholder="Nhập số tiền">
+  <button onclick="addTransaction()">Thêm giao dịch demo</button>
+ </div>
+ <div class="panel">
+  <h3>Lịch sử giao dịch</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Loại</th><th>Nội dung</th><th>Số tiền</th><th>Thao tác</th></tr></thead>
+    <tbody id="transactionList"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- THÀNH VIÊN -->
+<section id="members" class="page">
+ <h2>Danh sách thành viên demo</h2>
+ <div class="panel">
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Vốn góp mẫu</th><th>Tỷ lệ</th></tr></thead>
+    <tbody id="memberList"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- TÀI KHOẢN -->
+<section id="profile" class="page">
+ <h2>Tài khoản của tôi</h2>
+ <div class="panel">
+  <p>Tên đăng nhập: <strong id="profileName"></strong></p>
+  <p>Vai trò: <strong id="profileRole"></strong></p>
+  <p>Hệ thống: AUTO INVEST</p>
+  <button onclick="logout()">Đăng xuất</button>
+ </div>
+ <div class="panel">
+  <h3>Thông tin bảo mật</h3>
+  <p class="small">Đây là đăng nhập minh họa phía trình duyệt. Không có mã hóa mật khẩu, máy chủ xác thực hoặc cơ chế bảo mật thực tế. Không sử dụng tài khoản này cho dữ liệu thật.</p>
+ </div>
+</section>
+</main>
+</div>
+</section>
+
+<script>
+const accounts = {
+ admin:{password:"admin123",role:"Quản trị viên"},
+ member:{password:"member123",role:"Thành viên"}
+};
+
+let currentUser = null;
+
+let records = JSON.parse(
+ localStorage.getItem("autoInvestDemoRecords") || "[]"
+);
+
+function money(n){
+ return Number(n).toLocaleString("vi-VN")+" đ";
+}
+
+function login(){
+ const u=document.getElementById("username").value.trim();
+ const p=document.getElementById("password").value;
+ const account=accounts[u];
+
+ if(!account || account.password!==p){
+  document.getElementById("loginError").textContent="Thông tin đăng nhập không đúng.";
+  return;
+ }
+
+ currentUser={name:u,role:account.role};
+ document.getElementById("login").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("userLabel").textContent=account.role;
+ document.getElementById("profileName").textContent=u;
+ document.getElementById("profileRole").textContent=account.role;
+
+ document.getElementById("adminForm").classList.toggle("hidden",u!=="admin");
+ render();
+}
+
+function logout(){
+ currentUser=null;
+ document.getElementById("app").style.display="none";
+ document.getElementById("login").style.display="block";
+ document.getElementById("password").value="";
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("aside button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function addTransaction(){
+ if(!currentUser || currentUser.name!=="admin")return;
+
+ const type=document.getElementById("type").value;
+ const description=document.getElementById("description").value.trim();
+ const amount=Number(document.getElementById("amount").value);
+
+ if(!description || !Number.isFinite(amount) || amount<=0){
+  alert("Hãy nhập nội dung và số tiền hợp lệ.");
+  return;
+ }
+
+ records.push({type,description,amount});
+ localStorage.setItem("autoInvestDemoRecords",JSON.stringify(records));
+
+ document.getElementById("description").value="";
+ document.getElementById("amount").value="";
+ render();
+}
+
+function removeRecord(i){
+ if(!currentUser || currentUser.name!=="admin")return;
+ if(!confirm("Xóa giao dịch mô phỏng này?"))return;
+ records.splice(i,1);
+ localStorage.setItem("autoInvestDemoRecords",JSON.stringify(records));
+ render();
+}
+
+function render(){
+ let capital=0,revenue=0,cost=0;
+ records.forEach(r=>{
+  if(r.type==="capital")capital+=r.amount;
+  if(r.type==="revenue")revenue+=r.amount;
+  if(r.type==="cost")cost+=r.amount;
+ });
+
+ document.getElementById("totalCapital").textContent=money(capital);
+ document.getElementById("totalRevenue").textContent=money(revenue);
+ document.getElementById("totalCost").textContent=money(cost);
+ document.getElementById("profit").textContent=money(revenue-cost);
+
+ const names={capital:"Vốn góp",revenue:"Doanh thu",cost:"Chi phí"};
+ const list=document.getElementById("transactionList");
+ list.replaceChildren();
+
+ records.forEach((r,i)=>{
+  const tr=document.createElement("tr");
+  [names[r.type],r.description,money(r.amount)].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+
+  const td=document.createElement("td");
+  if(currentUser && currentUser.name==="admin"){
+   const b=document.createElement("button");
+   b.textContent="Xóa";
+   b.onclick=()=>removeRecord(i);
+   td.appendChild(b);
+  }else{
+   td.textContent="Chỉ xem";
+  }
+  tr.appendChild(td);
+  list.appendChild(tr);
+ });
+
+ const member=document.getElementById("memberList");
+ member.replaceChildren();
+
+ const memberNames={};
+ records.filter(r=>r.type==="capital").forEach(r=>{
+  memberNames[r.description]=(memberNames[r.description]||0)+r.amount;
+ });
+
+ Object.entries(memberNames).forEach(([name,value])=>{
+  const tr=document.createElement("tr");
+  const share=capital?((value/capital)*100).toFixed(2)+"%":"0%";
+  [name,"Thành viên demo",money(value),share].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+  member.appendChild(tr);
+ });
+}
+</script>
+</body>
+</html>
